@@ -44,16 +44,16 @@ A.np1 = () => { if (!(D.np.name || '').trim()) return toast('Give the project a 
 /* stages: used while creating (draft) and later (live) */
 const stagesRef = p => p.mode === 'new' ? D.np.stages : P(p.id).stages;
 reg('stages', { role: 'contractor', group: 'Create project', label: '2 · Stages (or edit stages)' }, p => {
-  const arr = stagesRef(p); const isNew = p.mode === 'new';
+  const arr = stagesRef(p); const isNew = p.mode === 'new'; const own = isNew || S.ui.role === 'contractor';
   return {
     title: isNew ? 'New project' : 'Stages', sub: isNew ? 'Step 2 of 4 · Stages' : P(p.id).name, body: `${isNew ? steps(2, 4) : ''}
     <p class="hint">${isNew ? 'These are the usual stages. Rename, reorder, add or remove to match this job.' : 'Set where each stage stands. Clients see this on their link.'}</p>
     <div class="list">${arr.map((s, i) => `<div class="li" style="flex-wrap:wrap"><span class="av" style="width:32px;height:32px;font-size:13px">${i + 1}</span>
-      <input class="input" style="flex:1;min-height:40px;padding:6px 10px" value="${esc(s.name)}" data-a-input="stName" data-i="${i}" aria-label="Stage ${i + 1} name">
-      <button class="btn sm ghost" data-a="stMove" data-i="${i}" data-d="-1" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>↑</button><button class="btn sm ghost" data-a="stMove" data-i="${i}" data-d="1" aria-label="Move down" ${i === arr.length - 1 ? 'disabled' : ''}>↓</button>
-      <button class="btn sm danger" data-a="stDel" data-i="${i}" aria-label="Remove stage">✕</button>
+      <input class="input" style="flex:1;min-height:40px;padding:6px 10px" value="${esc(s.name)}" ${own ? '' : 'readonly'} data-a-input="stName" data-i="${i}" aria-label="Stage ${i + 1} name">
+      ${own ? `<button class="btn sm ghost" data-a="stMove" data-i="${i}" data-d="-1" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>↑</button><button class="btn sm ghost" data-a="stMove" data-i="${i}" data-d="1" aria-label="Move down" ${i === arr.length - 1 ? 'disabled' : ''}>↓</button>
+      <button class="btn sm danger" data-a="stDel" data-i="${i}" aria-label="Remove stage">✕</button>` : ''}
       ${isNew ? '' : `<div class="seg" style="width:100%;margin-top:6px">${['todo', 'prog', 'done'].map(k => `<button class="${s.status === k ? 'on' : ''}" data-a="stStatus" data-i="${i}" data-v="${k}">${ST_LABEL[k]}</button>`).join('')}</div>`}</div>`).join('')}</div>
-    ${btn('+ Add a stage', 'data-a="stAdd" data-mode="' + (isNew ? 'new' : P(p.id).id) + '"', 'sec')}`,
+    ${own ? btn('+ Add a stage', 'data-a="stAdd" data-mode="' + (isNew ? 'new' : P(p.id).id) + '"', 'sec') : ''}`,
     footer: isNew ? btn('Next: team', 'data-a="np2"') : btn('Done', 'data-a="back"')
   };
 });

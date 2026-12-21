@@ -6,7 +6,7 @@ const fsize = mb => mb < 1 ? Math.round(mb * 1000) + ' KB' : mb.toFixed(1) + ' M
 
 /* ---------- materials ---------- */
 reg('stock', { role: 'all', group: 'Materials', label: 'Materials stock' }, () => {
-  const pr = curP(); const ms = matsOf(pr.id); const client = S.ui.role === 'client'; const low = lowMats(pr.id);
+  const pr = curP(); if (!pr) return { title: 'Materials', tabs: tabsFor('stock'), body: empty('No project yet', 'You are not on a project.') }; const ms = matsOf(pr.id); const client = S.ui.role === 'client'; const low = lowMats(pr.id);
   if (client && !pr.share.materials) return { title: 'Materials', sub: pr.name, tabs: tabsFor('stock'), body: empty('Not shared', 'Your contractor has not shared materials with you.') };
   return {
     title: 'Materials', sub: pr.name, tabs: client ? null : tabsFor(S.ui.role === 'supervisor' ? 'stock' : 'projects'), action: !client ? { label: '+ Add', attrs: 'data-go="materialEdit"' } : null,
@@ -20,7 +20,7 @@ reg('materialEdit', { role: 'contractor', group: 'Materials', label: 'Add or edi
     title: p.id ? 'Edit material' : 'Add material', sub: curP().name, body: `${field('Material', 'D.me.name', { ph: 'e.g. Cement' })}
     <div class="field"><label>Unit</label>${chips('D.me.unit', UNITS)}</div>
     ${field('Opening stock already on site', 'D.me.opening', { mode: 'numeric', ph: '0' })}${field('Warn me when less than', 'D.me.low', { mode: 'numeric', ph: '0', hint: 'You get an alert when stock drops to this number.' })}`,
-    footer: btn('Save material', 'data-a="meSave"') + (p.id ? btn('Remove material', `data-a="meDel" data-id="${p.id}"`, 'danger') : '')
+    footer: btn('Save material', 'data-a="meSave"') + (p.id && S.ui.role === 'contractor' ? btn('Remove material', `data-a="meDel" data-id="${p.id}"`, 'danger') : '')
   };
 });
 A.meSave = () => {
@@ -59,7 +59,7 @@ A.csSave = () => {
 /* ---------- plans ---------- */
 const docRow = d => listItem(esc(d.name), `Version ${d.version} · ${esc(d.by)} · ${fdate(d.ts)} · ${fsize(d.size)}`, d.offline ? tag('Offline', 'ok') : '<span class="go">›</span>', `data-go="docViewer" data-p='${esc(JSON.stringify({ id: d.id }))}'`, `<span class="av" style="border-radius:10px;font-size:11px">${KIND_ICON[d.kind] || 'FILE'}</span>`);
 reg('plans', { role: 'all', group: 'Plans', label: 'Plans and documents' }, () => {
-  const pr = curP(); const client = S.ui.role === 'client'; const ds = docsOf(pr.id); D.pf ||= 'All';
+  const pr = curP(); if (!pr) return { title: 'Plans', tabs: tabsFor('plans'), body: empty('No project yet', 'You are not on a project.') }; const client = S.ui.role === 'client'; const ds = docsOf(pr.id); D.pf ||= 'All';
   const types = ['All', 'Architectural', 'Structural', 'Other']; const list = D.pf === 'All' ? ds : ds.filter(d => d.type === D.pf);
   if (client && !pr.share.plans) return { title: 'Plans', sub: pr.name, tabs: tabsFor('plans'), body: empty('Not shared', 'Your contractor has not shared plans with you.') };
   return {

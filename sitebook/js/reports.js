@@ -99,7 +99,7 @@ reg('reportSaved', { role: 'supervisor', group: 'Supervisor', label: 'Report sen
 
 /* ---------- history ---------- */
 reg('history', { role: 'supervisor', group: 'Supervisor', label: 'Report history' }, () => {
-  const pr = curP(); D.hf ||= 'all'; let rs = reportsOf(pr.id); if (D.hf === 'issues') rs = rs.filter(r => r.issue); if (D.hf === 'photos') rs = rs.filter(r => r.photos.length > 1);
+  const pr = curP(); if (!pr) return { title: 'Reports', tabs: tabsFor('history'), body: empty('No project yet', 'You are not on a project.') }; D.hf ||= 'all'; let rs = reportsOf(pr.id); if (D.hf === 'issues') rs = rs.filter(r => r.issue); if (D.hf === 'photos') rs = rs.filter(r => r.photos.length > 1);
   return { title: 'Reports', sub: pr.name, tabs: tabsFor('history'), body: `${seg('D.hf', [['all', 'All'], ['issues', 'With issues'], ['photos', '2+ photos']])}${rs.length ? `<div class="list">${rs.map(reportRow).join('')}</div>` : empty('No reports here', D.hf === 'all' ? 'Your first report will show here.' : 'Nothing matches this filter.')}` };
 });
 
@@ -130,14 +130,18 @@ A.postComment = el => {
 /* ---------- weekly summary ---------- */
 reg('weekly', { role: 'all', group: 'Reports', label: 'Weekly summary' }, p => {
   const pr = P(p.id) || curP(); D.wk ??= 0; const ws = weekStart(Date.now()) + D.wk * 7 * DAY; const w = weekSummary(pr.id, ws);
+  const client = S.ui.role === 'client';
+  if (client && !pr.share.timeline) { w.days = w.avg = '–'; w.photos = []; }
+  if (client) w.issues = '–';
+  if (client && !pr.share.stages) w.stageEvents = [];
   return {
     title: 'Weekly summary', sub: pr.name, body: `<div class="between"><button class="btn sm ghost" data-a="wkMove" data-d="-1" aria-label="Previous week">‹</button><b>${fdate(ws)} – ${fdate(ws + 6 * DAY)}</b><button class="btn sm ghost" data-a="wkMove" data-d="1" aria-label="Next week" ${D.wk >= 0 ? 'disabled' : ''}>›</button></div>
-    <div class="stats"><div class="stat"><b>${w.days}</b><span>Days reported</span></div><div class="stat"><b>${w.avg}</b><span>Avg workers</span></div><div class="stat ${w.issues ? 'w' : ''}"><b>${w.issues}</b><span>Issues</span></div></div>
-    <div class="card"><span class="lbl">Current stage</span><b>${esc(stageNow(pr).name)}</b><span class="sub">${stageLine(pr)}</span>${w.stageEvents.length ? `<span>${w.stageEvents.map(esc).join('<br>')}</span>` : ''}</div>
+    <div class="stats"><div class="stat"><b>${w.days}</b><span>Days reported</span></div><div class="stat"><b>${w.avg}</b><span>Avg workers</span></div>${client ? '' : `<div class="stat ${w.issues ? 'w' : ''}"><b>${w.issues}</b><span>Issues</span></div>`}</div>
+    ${client && !pr.share.stages ? '' : `<div class="card"><span class="lbl">Current stage</span><b>${esc(stageNow(pr).name)}</b><span class="sub">${stageLine(pr)}</span>${w.stageEvents.length ? `<span>${w.stageEvents.map(esc).join('<br>')}</span>` : ''}</div>`}
     ${w.mats.length && (S.ui.role !== 'client' || pr.share.materials) ? `<div class="card"><span class="lbl">Materials used</span><span>${w.mats.map(esc).join('<br>')}</span></div>` : ''}
     ${w.photos.length ? `<div class="pgrid">${w.photos.map(src => `<img src="${src}" alt="Week photo" data-a="photo">`).join('')}</div>` : ''}
     ${!w.rs.length ? empty('No reports this week', 'Nothing was reported between these dates.') : ''}`,
-    footer: btn('Copy summary for WhatsApp', `data-a="copy" data-text="${esc(summaryText(pr, ws))}" data-msg="Summary copied"`)
+    footer: client ? '' : btn('Copy summary for WhatsApp', `data-a="copy" data-text="${esc(summaryText(pr, ws))}" data-msg="Summary copied"`)
   };
 });
 A.wkMove = el => { D.wk = Math.min(0, (D.wk || 0) + +el.dataset.d); rerender(); };

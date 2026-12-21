@@ -85,7 +85,7 @@ function seedState() {
 
 /* ---------- selectors and calculations ---------- */
 const P = id => S.projects.find(p => p.id === id);
-const curP = () => P(S.ui.pid) || myProjects()[0] || null;
+const curP = () => { const m = myProjects(); return m.find(p => p.id === S.ui.pid) || m[0] || null; };
 function myProjects() {
   const act = S.projects.filter(p => p.status !== 'archived');
   if (S.ui.role === 'supervisor') return act.filter(p => p.team.some(t => t.id === S.ui.supId));

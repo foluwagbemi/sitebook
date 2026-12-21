@@ -35,7 +35,6 @@ h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance}
 @media (min-width:900px){
   #stage{padding:24px}
   #app{width:410px;height:min(840px,100%);border-radius:30px;border:1px solid var(--line);box-shadow:var(--shadow)}
-  #side{display:block;width:330px;height:min(840px,100%);overflow:auto;padding-right:6px}
 }
 /* shell */
 .sb{display:flex;justify-content:space-between;align-items:center;padding:8px 20px 4px;font-size:12px;color:var(--ink-2);flex:none;background:var(--surface-2)}
@@ -168,5 +167,19 @@ button.card{width:100%}
 .sp .jump button{padding:5px 10px;border-radius:8px;font-size:12.5px;background:var(--surface-2);border:1px solid var(--line)}
 .sp .jump button:hover{background:var(--brand-tint)}
 .sp .jump button.on{background:var(--brand);color:var(--brand-ink);border-color:transparent;font-weight:700}
-.demo-pill{position:absolute;top:6px;right:10px;z-index:15;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--brand);color:var(--brand-ink)}
-@media (min-width:900px){.demo-pill{display:none}}
+.demo-pill{display:none}
+/* animations */
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes up{from{transform:translateY(100%)}}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+#app.enter .bd>*{animation:rise .3s ease both}
+#app.enter .bd>:nth-child(2){animation-delay:.05s}
+#app.enter .bd>:nth-child(3){animation-delay:.1s}
+#app.enter .bd>:nth-child(n+4){animation-delay:.15s}
+#app.enter .bd>.logo{animation-name:pop}
+.ov.new{animation:rise .2s ease}
+.ov.new .sheet{animation:up .28s ease}
+.ov.new .dlg{animation:pop .2s ease}
+.toast{animation:rise .25s ease}
+.btn,.chip,.li,button.card{transition:transform .12s,background-color .2s}
+.btn:active,.chip:active,button.card:active{transform:scale(.97)}

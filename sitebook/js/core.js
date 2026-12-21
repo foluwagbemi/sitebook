@@ -59,7 +59,10 @@ function render(keep) {
   h += `<div class="bd${def.center ? ' center' : ''}">${def.body}</div>`;
   if (def.footer) h += `<div class="ft">${def.footer}</div>`;
   if (def.tabs) h += tabBar(def.tabs);
+  const hadOverlay = !!$('.ov', app);
+  app.classList.toggle('enter', !keep);
   app.innerHTML = h + overlay;
+  if (!hadOverlay) $('.ov', app)?.classList.add('new');
   const bd = $('.bd', app); if (bd && scroll) bd.scrollTop = scroll;
   def.mount?.();
   renderSide();

@@ -76,11 +76,21 @@ reg('login', { role: 'all', group: 'Start', label: 'Log in' }, () => {
     title: 'Welcome back', body: `${field('Phone number', 'D.li.phone', { type: 'tel', mode: 'tel', auto: 'tel', ph: '0801 234 5678' })}
     ${field('Password', 'D.li.pw', { type: 'password', auto: 'current-password' })}
     <button class="link" data-go="forgot" style="align-self:flex-start">Forgot password?</button>
-    <p class="hint">Prototype: any phone and password work. ${S.user ? '' : 'Use "Load sample data" in the Demo panel to see a busy account.'}</p>`,
+    <p class="hint">Prototype: any password works.${S.sample ? ' Try 0801 234 5678 (contractor), 0803 456 7890 (supervisor) or 0802 345 6789 (client).' : ''}</p>`,
     footer: btn('Log in', 'data-a="liGo"') + btn('Create account', 'data-go="signup"', 'ghost')
   };
 });
-A.liGo = () => { if (!D.li?.phone || !D.li?.pw) return toast('Enter your phone and password'); if (!S.user) S.user = { id: uid('u'), name: 'Contractor', phone: D.li.phone, email: '' }; if (!S.company) S.company = { name: 'My company', city: '' }; enter('contractor'); };
+const phoneKey = x => String(x || '').replace(/\D/g, '').slice(-10);
+A.liGo = () => {
+  if (!D.li?.phone || !D.li?.pw) return toast('Enter your phone and password');
+  const k = phoneKey(D.li.phone); const live = S.projects.filter(p => p.status !== 'archived');
+  if (S.user && phoneKey(S.user.phone) === k) return enter('contractor');
+  const sp = live.find(p => p.team.some(t => t.status === 'active' && phoneKey(t.phone) === k));
+  if (sp) { S.ui.supId = sp.team.find(t => phoneKey(t.phone) === k).id; S.ui.pid = sp.id; return enter('supervisor'); }
+  const cp = live.find(p => phoneKey(p.client?.phone) === k);
+  if (cp) { S.ui.pid = cp.id; S.ui.clientName = cp.client.name || 'Client'; return enter('client'); }
+  toast('No account with that number');
+};
 
 reg('forgot', { role: 'all', group: 'Start', label: 'Forgot password' }, () => ({
   title: 'Reset password', body: `<p>Enter your phone number and we send a code to set a new password.</p>${field('Phone number', 'D.fp.phone', { type: 'tel', mode: 'tel', ph: '0801 234 5678' })}`,
@@ -90,9 +100,9 @@ A.fpSend = () => { if (!(D.fp?.phone || '').trim()) return toast('Enter your pho
 A.fpNew = () => { closeSheet(); go('login', {}, { replace: true }); toast('Password reset. Log in with the new one.'); };
 
 reg('invite', { role: 'supervisor', group: 'Start', label: 'Accept invite' }, () => {
-  const pr = S.projects.find(p => p.team.some(t => t.status === 'invited')) || S.projects[0];
-  const inv = pr && (pr.team.find(t => t.status === 'invited') || pr.team[0]);
-  if (!pr) return { title: 'Invite', body: empty('No invite found', 'Ask the contractor to send you the invite link again, or load sample data from the Demo panel.', btn('Back', 'data-a="back"', 'sec')) };
+  const pr = S.projects.find(p => p.team.some(t => t.status === 'invited'));
+  const inv = pr && pr.team.find(t => t.status === 'invited');
+  if (!pr) return { title: 'Invite', body: empty('No invite found', 'Ask the contractor to invite you.', btn('Back', 'data-a="back"', 'sec')) };
   return {
     title: 'You are invited', body: `<div class="card tint"><span class="sub">${esc(S.company?.name || 'A contractor')} invited you to report on</span><h3>${esc(pr.name)}</h3><span class="sub">${esc(pr.location)}</span><div class="meta">${tag(ROLE_LABEL[inv.role] || 'Site supervisor', 'brand')}</div></div>
     ${field('Your name', 'D.inv.name', { ph: inv.name })}${field('Password', 'D.inv.pw', { type: 'password', hint: 'At least 6 characters' })}
