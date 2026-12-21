@@ -9,6 +9,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#85b937">
+<meta name="apple-mobile-web-app-title" content="Sitebook">
 </head>
 <body>
 <div id="stage">
@@ -23,5 +27,6 @@
 <script src="js/materials-docs.js"></script>
 <script src="js/client-settings.js"></script>
 <script src="js/boot.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>

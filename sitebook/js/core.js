@@ -67,8 +67,16 @@ function render(keep) {
   def.mount?.();
   renderSide();
 }
+const ICONS = {
+  home: 'M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5', history: 'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7',
+  stock: 'M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8', plans: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
+  alerts: 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4', settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5a2 2 0 100 4 2 2 0 100-4M8 15a2 2 0 100 4 2 2 0 100-4'
+};
+ICONS.projects = ICONS.home;
+const icon = id => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[id]}"/></svg>`;
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ios');
 function tabBar(t) {
-  return `<nav class="tb">${t.items.map(i => `<button class="${i.id === t.on ? 'on' : ''}" data-a="tab" data-go="${i.go}" data-p='${esc(JSON.stringify(i.p || {}))}'><i>${i.icon}</i>${esc(i.label)}${i.badge ? `<span class="dot">${i.badge}</span>` : ''}</button>`).join('')}</nav>`;
+  return `<nav class="tb">${t.items.map(i => `<button class="${i.id === t.on ? 'on' : ''}" data-a="tab" data-go="${i.go}" data-p='${esc(JSON.stringify(i.p || {}))}'><i>${icon(i.id)}</i>${esc(i.label)}${i.badge ? `<span class="dot">${i.badge}</span>` : ''}</button>`).join('')}</nav>`;
 }
 
 /* ---------- UI kit ---------- */
